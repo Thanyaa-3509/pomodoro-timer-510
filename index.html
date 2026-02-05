@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pomodoro Timer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+      font-family: 'DM Sans', sans-serif;
+    }
+    .card {
+      background: #fff;
+      border-radius: 20px;
+      padding: 2.5rem;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+      text-align: center;
+      max-width: 360px;
+    }
+    .timer {
+      font-size: 4rem;
+      font-weight: 600;
+      color: #1a1a2e;
+      letter-spacing: 0.05em;
+      margin: 1rem 0;
+    }
+    .progress-track {
+      height: 8px;
+      background: #eee;
+      border-radius: 4px;
+      overflow: hidden;
+      margin-bottom: 1rem;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: #e94560;
+      border-radius: 4px;
+      transition: width 1s linear;
+    }
+    .message {
+      min-height: 1.5em;
+      color: #e94560;
+      font-weight: 600;
+      margin-bottom: 1rem;
+    }
+    .controls { display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap; }
+    button {
+      font-family: inherit;
+      font-size: 1rem;
+      padding: 0.65rem 1.25rem;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .start { background: #e94560; color: #fff; }
+    .start:hover { background: #c73e54; }
+    .pause { background: #eee; color: #333; }
+    .pause:hover { background: #ddd; }
+    .reset { background: #eee; color: #333; }
+    .reset:hover { background: #ddd; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="timer" id="display">25:00</div>
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+    <div class="message" id="message"></div>
+    <div class="controls">
+      <button class="start" id="start">Start</button>
+      <button class="pause" id="pause">Pause</button>
+      <button class="reset" id="reset">Reset</button>
+    </div>
+  </div>
+
+  <script>
+    // Timer state: default 25 min, remaining time, and setInterval handle
+    const DEFAULT_MINUTES = 25;
+    let totalSeconds = DEFAULT_MINUTES * 60;
+    let remainingSeconds = totalSeconds;
+    let intervalId = null;
+    const display = document.getElementById('display');
+    const messageEl = document.getElementById('message');
+    const progressFill = document.getElementById('progressFill');
+
+    // Format seconds as MM:SS for the display
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function updateDisplay() {
+      display.textContent = formatTime(remainingSeconds);
+      // Progress bar: fills as time elapses (0% at start, 100% when done)
+      const elapsed = totalSeconds - remainingSeconds;
+      progressFill.style.width = totalSeconds ? (elapsed / totalSeconds) * 100 + '%' : '0%';
+    }
+
+    // Clear the setInterval so the timer stops
+    function stopTimer() {
+      if (intervalId) {
+        clearInterval(intervalId);
+        intervalId = null;
+      }
+    }
+
+    // Called every second by setInterval: decrement, update display, show "Time's up!" at 0
+    function tick() {
+      remainingSeconds--;
+      updateDisplay();
+      if (remainingSeconds <= 0) {
+        stopTimer();
+        messageEl.textContent = "Time's up!";
+      }
+    }
+
+    // Start: run tick every 1000ms; restart from full duration if already at 0
+    document.getElementById('start').onclick = function() {
+      if (intervalId) return; // Already running
+      messageEl.textContent = '';
+      if (remainingSeconds <= 0) remainingSeconds = totalSeconds;
+      intervalId = setInterval(tick, 1000);
+    };
+
+    // Pause: stop the interval but keep current remaining time
+    document.getElementById('pause').onclick = function() {
+      stopTimer();
+    };
+
+    // Reset: stop timer, restore 25:00, clear message
+    document.getElementById('reset').onclick = function() {
+      stopTimer();
+      remainingSeconds = totalSeconds;
+      updateDisplay();
+      messageEl.textContent = '';
+    };
+
+    updateDisplay(); // Initial display
+  </script>
+</body>
+</html>
